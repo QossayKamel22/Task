@@ -1,5 +1,16 @@
-import { arrayMove } from '@dnd-kit/sortable';
 import type { DashboardState, WidgetType } from '../types';
+
+/**
+ * Pure, immutable move of one element from `from` to `to`. Inlined here (not
+ * imported from @dnd-kit) so the use-case layer keeps zero dependencies on
+ * the DnD driver — dependencies point inward (ARCHITECTURE.md §1).
+ */
+function arrayMove<T>(array: readonly T[], from: number, to: number): T[] {
+  const next = array.slice();
+  const moved = next.splice(from, 1);
+  next.splice(to, 0, ...moved);
+  return next;
+}
 
 /**
  * USE CASES — pure, immutable transitions on the layout (ARCHITECTURE.md §4).

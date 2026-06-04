@@ -15,15 +15,21 @@ interface NoteWidgetProps {
  * `setState` plus a debounced write — the layout state is never touched, so
  * editing one note never re-renders siblings (NFR-1, FR-11).
  *
- * Autosave is debounced (FR-10) and flushed on unmount (via the hook) and on
- * page hide (below), so the final edit is never lost (NFR-4).
+ * Autosave is debounced (FR-10). On a tab hide/close the pending edit is
+ * flushed so it is never lost (below). It deliberately does NOT flush on
+ * unmount: a NoteWidget only ever unmounts when it is being removed, and
+ * flushing then would re-persist the note the caller just deleted (FR-14).
  */
 export const NoteWidget = memo(function NoteWidget({ id }: NoteWidgetProps) {
   const [text, setText] = useState<string>(() => safeGetString(noteKey(id), ''));
 
-  const persist = useDebouncedCallback((value: string) => {
-    safeSetString(noteKey(id), value);
-  }, AUTOSAVE_DELAY_MS);
+  const persist = useDebouncedCallback(
+    (value: string) => {
+      safeSetString(noteKey(id), value);
+    },
+    AUTOSAVE_DELAY_MS,
+    { flushOnUnmount: false },
+  );
 
   // Flush pending text if the tab is hidden/closed mid-debounce.
   useEffect(() => {
